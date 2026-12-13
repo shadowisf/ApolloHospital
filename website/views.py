@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template,redirect,url_for,flash,request
 import mysql.connector
-from .auth_utils import db_config
+from .auth_utils import db_config, role_required
 from.test_reports import create_pdf_report_blood_test, create_pdf_report_fees,create_pdf_report_xray
 
 views = Blueprint("views", __name__)
@@ -12,6 +12,7 @@ def home():
 
 #Insert patient record
 @views.route('/insert_patient', methods = ['GET', 'POST'])
+@role_required('receptionist')
 def insert_patient():
    try:
         if request.method == "POST":
@@ -38,6 +39,7 @@ def insert_patient():
 
 #Update current Patietn record
 @views.route('/update_patient/<int:patient_id>', methods= ['POST', 'GET'])
+@role_required('receptionist')
 def update_patient(patient_id):
     try:
         if request.method == 'POST':
@@ -64,6 +66,7 @@ def update_patient(patient_id):
 
 #Delete Patient record
 @views.route('/delete/<int:patient_id>', methods=['GET'])
+@role_required('receptionist')
 def delete_patient(patient_id):
    try:
         conn = mysql.connector.connect(**db_config)
@@ -80,6 +83,7 @@ def delete_patient(patient_id):
 
 #Patient authenticator 
 @views.route('/search_patient', methods=['GET'])
+@role_required('receptionist')
 def search_patient():
         patient_name = request.args.get('patient_name')
         conn = mysql.connector.connect(**db_config)
@@ -102,11 +106,13 @@ def search_patient():
 
 #Patient authentication page
 @views.route("/record_auth")
+@role_required('receptionist')
 def record_auth():
     return render_template("for_reception_webpages/record_auth.html")
 
 #Recption user page
 @views.route("/reception", methods = ['GET', 'POST'])
+@role_required('receptionist')
 def reception():
     conn = mysql.connector.connect(**db_config)
     cursor = conn.cursor(dictionary=True)
@@ -117,6 +123,7 @@ def reception():
 
 #Doctor availability
 @views.route("/doctor", methods=['GET','POST'])
+@role_required('receptionist')
 def doctor():
     try:
         conn = mysql.connector.connect(**db_config)
@@ -140,6 +147,7 @@ def doctor():
 
 #appointment records display
 @views.route("/appointment", methods=['GET', 'POST'])
+@role_required('receptionist')
 def appointment():
     try:
         conn = mysql.connector.connect(**db_config)
@@ -175,6 +183,7 @@ def appointment():
 
 #add appointment
 @views.route("/insert_appointment_record", methods=['POST'])
+@role_required('receptionist')
 def insert_appointment_record():
     if request.method == 'POST':
         patient_id = request.form["patient_name"]
@@ -207,6 +216,7 @@ def insert_appointment_record():
     return redirect(url_for('views.appointment'))
 
 @views.route("/search_appointment", methods=['GET', 'POST'])
+@role_required('receptionist')
 def search_appointment():
     try:
         conn = mysql.connector.connect(**db_config)
@@ -273,6 +283,7 @@ def search_appointment():
 
 #cancel appointment
 @views.route("/cancel_appointment/<int:appointment_id>", methods=['GET'])
+@role_required('receptionist')
 def cancel_appointment(appointment_id):
     try:
         conn = mysql.connector.connect(**db_config)
@@ -291,6 +302,7 @@ def cancel_appointment(appointment_id):
 
 #views all the  selected doctor appointments
 @views.route("/doctor_app", methods=['GET', 'POST'])
+@role_required('doctor')
 def doctor_app():
     try:
         conn = mysql.connector.connect(**db_config)
@@ -347,6 +359,7 @@ def doctor_app():
 
 #insert medical records
 @views.route("/insert_medical_record", methods=['POST'])
+@role_required('doctor')
 def insert_medical_record():
     try:
         conn = mysql.connector.connect(**db_config)
@@ -372,6 +385,7 @@ def insert_medical_record():
 
 #generate bill form
 @views.route("/generate_bill", methods=['GET', 'POST'])
+@role_required('receptionist')
 def generate_bill():
     conn = mysql.connector.connect(**db_config)
     cursor = conn.cursor(dictionary=True)
@@ -382,6 +396,7 @@ def generate_bill():
 
 #seqrch a patient medical record for billing
 @views.route("/search_patient_bill", methods=['GET', 'POST'])
+@role_required('receptionist')
 def search_patient_bill():
     try:
         conn = mysql.connector.connect(**db_config)
@@ -405,6 +420,7 @@ def search_patient_bill():
 
 #print the bill form as a PDF file
 @views.route("/printBill", methods=['POST'])
+@role_required('receptionist')
 def printBill():
     if request.method == "POST":
         id = request.form['id']
@@ -425,6 +441,7 @@ def printBill():
 
 
 @views.route("/staff", methods=['GET', 'POST'])
+@role_required('staff')
 def staff():
     conn = mysql.connector.connect(**db_config)
     cursor = conn.cursor(dictionary=True)
@@ -434,6 +451,7 @@ def staff():
     return render_template("for_staff_webpages/staff.html", data = data)
 
 @views.route("/staff1", methods=['GET', 'POST'])
+@role_required('staff')
 def staff1():
     conn = mysql.connector.connect(**db_config)
     cursor = conn.cursor(dictionary=True)
@@ -443,6 +461,7 @@ def staff1():
     return render_template("for_staff_webpages/staff1.html", data = data)
 
 @views.route("/search_medical_record", methods=['GET', 'POST'])
+@role_required('staff')
 def search_medical_record():
     try:
         conn = mysql.connector.connect(**db_config)
@@ -466,6 +485,7 @@ def search_medical_record():
 
 
 @views.route("/print_generate_blood_test", methods=['GET','POST'])
+@role_required('staff')
 def print_generate_blood_test():
     if request.method == "POST":
         id = request.form['id']
@@ -478,6 +498,7 @@ def print_generate_blood_test():
 
 
 @views.route("/print_generate_xray", methods=['GET', 'POST'])
+@role_required('staff')
 def print_generate_xray():
     if request.method == "POST":
         id = request.form['id']

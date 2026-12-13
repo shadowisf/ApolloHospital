@@ -1,5 +1,5 @@
 #import requirments
-from flask import Blueprint, render_template,request, flash,redirect,url_for
+from flask import Blueprint, render_template,request, flash,redirect,url_for,session
 from .auth_utils import *
 from .views import *
 
@@ -57,4 +57,5 @@ def sign_up():
 
 @auth.route("/logout")
 def logout():
+    session.clear()
     return redirect(url_for('views.home'))
