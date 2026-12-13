@@ -1,145 +1,127 @@
-# APOLLO HOSPITAL
+# 🏥 Apollo Hospital
 
-![ImageApolloHospital1](https://github.com/shadowisf/ApolloHospital/assets/97739695/dc955834-1f30-47e6-bd72-a169a6c173f9)
+A hospital management web app for the front desk, doctors and medical staff, built with Flask and MySQL.
 
-&emsp;
+Receptionists keep patient records, check which doctors work on a given day, book appointments and print bills. Doctors see their appointments and write medical records. Medical staff look up those records and print blood test and X-ray report forms. Each person logs in as one of these three user types and only sees the pages for that type.
 
-## DEMO
+![Apollo Hospital](https://github.com/shadowisf/ApolloHospital/assets/97739695/dc955834-1f30-47e6-bd72-a169a6c173f9)
 
-You can view the app for testing here: https://apollohospital.pythonanywhere.com.
+- **Demo:** https://apollohospital.pythonanywhere.com
 
-&emsp;
+---
 
-## DEPENDENCIES
+## What each user can do
 
-1. XAMPP (local database testing)
-2. Python
-3. Python libraries mentioned in `requirements.txt`
+Anyone can create an account of any type at `/sign-up`, then log in at `/login` by choosing their user type.
 
-&emsp;
+### Receptionist
 
-## SETUP
+- **Patient records:** add, edit, delete and search patients (name, gender, date of birth, email, phone, address).
+- **Doctor availability:** list every doctor, or only those who work on a chosen day of the week (sorted by specialty).
+- **Appointment records:** book an appointment (patient, doctor, room, date, time), search by patient name, or cancel one. Each date and time can only be booked once, across all doctors.
+- **Generate bill:** pick a medical record, enter the total in AED, and download the bill as a PDF. The medical record is removed once its bill is printed.
 
-1. Clone and open this repository in VSCODE.
-2. Optional: Create a Python virtual environment.
-3. Run `pip install -r requirements.txt`.
-4. Open XAMPP and turn on SQL Server
-5. Go to localhost in web browser > phpMyAdmin > SQL console tab.
-6. Copy and paste the SQL query provided in `DATABASE.txt` or at the last section of this README.
-7. Run `python main.py`.
+### Doctor
 
-&emsp;
+- **Appointment records:** see all appointments, or only one doctor's.
+- **Medical record form:** add a record with symptoms, prescription, and an X-ray, blood test or no test.
 
-## SQL
+### Staff
+
+- **Medical records:** search by patient name, and download a blood test or X-ray report form as a PDF, filled in with the patient, doctor and prescription.
+
+---
+
+## Tech stack
+
+| Part     | What                                                       |
+| -------- | ---------------------------------------------------------- |
+| Backend  | Python, Flask, Flask-Compress                              |
+| Database | MySQL (run locally with XAMPP), via `mysql-connector`      |
+| PDFs     | ReportLab                                                  |
+| Frontend | Jinja templates, Bootstrap 4 and jQuery from a CDN, custom CSS |
 
 ```
-CREATE DATABASE apollo_hms;
-
-USE apollo_hms;
-
-CREATE TABLE receptionist_user (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    username VARCHAR(255) NOT NULL,
-    email VARCHAR(255) NOT NULL,
-    password VARCHAR(255) NOT NULL,
-    UNIQUE KEY unique_username (username),
-    UNIQUE KEY unique_email (email)
-);
-
-CREATE TABLE doctor_user (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    username VARCHAR(255) NOT NULL,
-    email VARCHAR(255) NOT NULL,
-    password VARCHAR(255) NOT NULL,
-    UNIQUE KEY unique_username (username),
-    UNIQUE KEY unique_email (email)
-);
-
-CREATE TABLE staff_user (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    username VARCHAR(255) NOT NULL,
-    email VARCHAR(255) NOT NULL,
-    password VARCHAR(255) NOT NULL,
-    UNIQUE KEY unique_username (username),
-    UNIQUE KEY unique_email (email)
-);
-
-CREATE TABLE patient (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    fullname VARCHAR(100) NOT NULL CHECK (CHAR_LENGTH(fullname) > 0),
-    phone VARCHAR(15) NOT NULL CHECK (CHAR_LENGTH(phone) > 0),
-    dob DATE,
-    address VARCHAR(255),
-    gender ENUM('Male', 'Female', 'Other'),
-    email VARCHAR(100) NOT NULL CHECK (CHAR_LENGTH(email) > 0),
-
-    UNIQUE (fullname),
-    UNIQUE (phone),
-    UNIQUE (email)
-);
-
-CREATE TABLE doctors (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(255) NOT NULL UNIQUE,
-    email VARCHAR(255) NOT NULL UNIQUE,
-    room_number VARCHAR(10) NOT NULL UNIQUE,
-    specialty VARCHAR(100) NOT NULL,
-    availability JSON,
-    availability_start_time TIME NOT NULL,
-    availability_end_time TIME NOT NULL
-);
-
-CREATE TABLE appointments (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    patient_id INT,
-    doctor_id INT,
-    appointment_day DATE,
-    appointment_time TIME,
-    room_number VARCHAR(255),
-    FOREIGN KEY (patient_id) REFERENCES patient(id),
-    FOREIGN KEY (doctor_id) REFERENCES doctors(id)
-);
-
-CREATE TABLE medical_records (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    patient_name VARCHAR(255) NOT NULL,
-    doctor_name VARCHAR(255) NOT NULL,
-    symptoms TEXT NOT NULL,
-    prescription TEXT NOT NULL,
-    medical_test VARCHAR(255),
-    record_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-INSERT INTO doctors (name, email, room_number, specialty, availability, availability_start_time, availability_end_time)
-VALUES
-    ('Dr. Johnson', 'drjohnson@gmail.com', 'Room 102', 'Cardiology', '["Tuesday", "Thursday", "Saturday"]', '09:00:00', '17:00:00'),
-    ('Dr. Brown', 'drbrown@gmail.com', 'Room 201', 'Dermatology', '["Monday", "Tuesday", "Wednesday"]', '08:30:00', '15:30:00'),
-    ('Dr. Miller', 'drmiller@gmail.com', 'Room 202', 'Dermatology', '["Wednesday", "Thursday", "Friday"]', '09:30:00', '16:30:00'),
-    ('Dr. Wilson', 'drwilson@gmail.com', 'Room 301', 'Orthopedics', '["Sunday", "Tuesday", "Thursday"]', '08:15:00', '17:15:00'),
-    ('Dr. Anderson', 'dranderson@gmail.com', 'Room 302', 'Orthopedics', '["Monday", "Wednesday", "Friday"]', '09:15:00', '18:15:00'),
-    ('Dr. Thomas', 'drthomas@gmail.com', 'Room 401', 'Oncology', '["Tuesday", "Thursday", "Saturday"]', '08:00:00', '16:00:00'),
-    ('Dr. Jackson', 'drjackson@gmail.com', 'Room 402', 'Oncology', '["Sunday", "Monday", "Wednesday"]', '09:00:00', '17:00:00'),
-    ('Dr. Harris', 'drharris@gmail.com', 'Room 501', 'Neurology', '["Sunday", "Monday", "Friday"]', '08:30:00', '15:30:00'),
-    ('Dr. Adams', 'dradams@gmail.com', 'Room 502', 'Neurology', '["Tuesday", "Wednesday", "Saturday"]', '09:30:00', '16:30:00');
-
-INSERT INTO doctors (name, email, room_number, specialty, availability, availability_start_time, availability_end_time)
-VALUES
-    ('Dr. White', 'dr.white@gmail.com', 'Room 601', 'Pediatrics', '["Monday", "Wednesday", "Friday"]', '08:00:00', '16:00:00'),
-    ('Dr. Hall', 'dr.hall@gmail.com', 'Room 602', 'Pediatrics', '["Tuesday", "Thursday", "Saturday"]', '09:00:00', '17:00:00'),
-    ('Dr. Young', 'dr.young@gmail.com', 'Room 701', 'Gynecology', '["Monday", "Thursday", "Saturday"]', '08:30:00', '15:30:00'),
-    ('Dr. Green', 'dr.green@gmail.com', 'Room 702', 'Gynecology', '["Tuesday", "Wednesday", "Friday"]', '09:00:00', '16:00:00'),
-    ('Dr. Hill', 'dr.hill@gmail.com', 'Room 801', 'Urology', '["Sunday", "Tuesday", "Thursday"]', '08:15:00', '17:15:00'),
-    ('Dr. Turner', 'dr.turner@gmail.com', 'Room 802', 'Urology', '["Monday", "Wednesday", "Friday"]', '09:15:00', '18:15:00'),
-    ('Dr. Walker', 'dr.walker@gmail.com', 'Room 901', 'Ophthalmology', '["Tuesday", "Thursday", "Saturday"]', '08:00:00', '16:00:00'),
-    ('Dr. Brooks', 'dr.brooks@gmail.com', 'Room 902', 'Ophthalmology', '["Sunday", "Monday", "Wednesday"]', '09:00:00', '17:00:00'),
-    ('Dr. King', 'dr.king@gmail.com', 'Room 1001', 'Dentistry', '["Sunday", "Tuesday", "Thursday"]', '08:30:00', '15:30:00'),
-    ('Dr. Ross', 'dr.ross@gmail.com', 'Room 1002', 'Dentistry', '["Tuesday", "Wednesday", "Saturday"]', '09:30:00', '16:30:00');
-
-INSERT INTO doctors (name, email, room_number, specialty, availability, availability_start_time, availability_end_time)
-VALUES
-    ('Dr. Smith', 'dr.smith@gmail.com', 'Room 1101', 'General Practitioner', '["Monday", "Wednesday", "Friday"]', '08:00:00', '16:00:00'),
-    ('Dr. Turner1', 'dr.turner1@gmail.com', 'Room 1102', 'General Practitioner', '["Tuesday", "Thursday", "Saturday"]', '09:00:00', '17:00:00'),
-    ('Dr. Davis', 'dr.davis@gmail.com', 'Room 1201', 'General Practitioner', '["Monday", "Thursday", "Saturday"]', '08:30:00', '15:30:00'),
-    ('Dr. Robinson', 'dr.robinson@gmail.com', 'Room 1202', 'General Practitioner', '["Tuesday", "Wednesday", "Friday"]', '09:00:00', '16:00:00'),
-    ('Dr. Wilson1', 'dr.wilson1@gmail.com', 'Room 1301', 'General Practitioner', '["Sunday", "Tuesday", "Thursday"]', '08:15:00', '17:15:00');
+ApolloHospital/
+├─ main.py                    # starts the app on http://localhost:5001
+├─ requirements.txt
+├─ DATABASE.txt               # SQL that creates the database and adds sample doctors
+└─ website/
+   ├─ __init__.py             # creates the Flask app
+   ├─ auth.py                 # /login, /sign-up, /logout
+   ├─ auth_utils.py           # database settings, login and sign-up, page access checks
+   ├─ views.py                # every other page
+   ├─ test_reports.py         # builds the bill, blood test and X-ray PDFs
+   ├─ static/                 # CSS and SVG images
+   └─ templates/
+      ├─ general_webpages/        # home, login, sign-up
+      ├─ for_reception_webpages/  # patients, doctors, appointments, billing
+      ├─ for_doctor_webpages/     # appointments and medical record form
+      └─ for_staff_webpages/      # medical records and test reports
 ```
+
+### Data model
+
+| Table                                              | Holds                                                                       |
+| -------------------------------------------------- | --------------------------------------------------------------------------- |
+| `receptionist_user`, `doctor_user`, `staff_user`   | Logins for each user type: username, email and password hash               |
+| `patient`                                          | Patients. Name, phone and email must each be unique.                        |
+| `doctors`                                          | Doctors, their specialty, room, working days (a JSON list) and hours       |
+| `appointments`                                     | Links a patient and a doctor to a date, time and room                      |
+| `medical_records`                                  | Symptoms, prescription and test, stored with the patient and doctor names  |
+
+`DATABASE.txt` also adds 24 sample doctors across 11 specialties.
+
+### Security
+
+- **Passwords** are stored as salted hashes (Werkzeug). Accounts created before hashing was added still log in with their old plain-text password; sign up again to replace them.
+- **Access:** login stores the user type in the session, and every page checks it. Anyone not logged in as the right type is sent to the login page. Logging out clears the session.
+- **Sessions** are signed with the `SECRET_KEY` environment variable. If it isn't set, a random key is made at start-up and everyone is logged out when the app restarts.
+- All database queries use parameters, and Jinja escapes everything shown on the pages.
+
+Known limits, fine for a class project but worth fixing before real use:
+
+- Anyone can sign up as a receptionist, doctor or staff member.
+- There is no CSRF protection, and deleting a patient or cancelling an appointment are plain links (GET requests).
+- `main.py` runs Flask with `debug=True`. Keep it on `localhost`.
+
+---
+
+## Running it locally
+
+Requires **Python 3** (built with 3.11 and 3.12) and **XAMPP** for MySQL.
+
+1. Clone the repository and open it in VS Code.
+2. Optional: create a virtual environment.
+   ```bash
+   python -m venv venv
+   source venv/bin/activate        # Windows: venv\Scripts\activate
+   ```
+3. Install the dependencies.
+   ```bash
+   pip install -r requirements.txt
+   ```
+4. Start **MySQL** in the XAMPP control panel.
+5. Open http://localhost/phpmyadmin, go to the **SQL** tab, and run everything in `DATABASE.txt`. This creates the `apollo_hms` database.
+6. Start the app.
+   ```bash
+   python main.py
+   ```
+7. Open http://localhost:5001, sign up, then log in.
+
+The database connection is set in `db_config` at the top of `website/auth_utils.py`. It points at XAMPP's default local MySQL (`localhost`, user `root`, no password). Change it there if your MySQL is set up differently.
+
+To keep people logged in across restarts, set a secret key before starting the app:
+
+```bash
+export SECRET_KEY="<a long random string>"
+```
+
+---
+
+## Credits
+
+- **Backend:** [James Baisus](https://www.instagram.com/jamesbaisus)
+- **Frontend:** [Les Paul Ranalan](https://www.instagram.com/les.rx)
+- **Illustrations:** [Restu Purwanto](https://www.vecteezy.com/members/stupercrips) on Vecteezy
+- **Logo:** Gabriel Coruña
