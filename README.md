@@ -8,6 +8,8 @@ Receptionists keep patient records, check which doctors work on a given day, boo
 
 - **Demo:** https://apollohospital.pythonanywhere.com
 
+<br>
+
 ## What each user can do
 
 Anyone can create an account of any type at `/sign-up`, then log in at `/login` by choosing their user type.
@@ -27,6 +29,8 @@ Anyone can create an account of any type at `/sign-up`, then log in at `/login` 
 ### Staff
 
 - **Medical records:** search by patient name, and download a blood test or X-ray report form as a PDF, filled in with the patient, doctor and prescription.
+
+<br>
 
 ## Tech stack
 
@@ -81,6 +85,8 @@ Known limits, fine for a class project but worth fixing before real use:
 - There is no CSRF protection, and deleting a patient or cancelling an appointment are plain links (GET requests).
 - `main.py` runs Flask with `debug=True`. Keep it on `localhost`.
 
+<br>
+
 ## Running it locally
 
 Requires **Python 3** (built with 3.11 and 3.12) and **XAMPP** for MySQL.
@@ -110,6 +116,8 @@ To keep people logged in across restarts, set a secret key before starting the a
 ```bash
 export SECRET_KEY="<a long random string>"
 ```
+
+<br>
 
 ## Credits
 
